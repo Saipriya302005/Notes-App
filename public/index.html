@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes App</title>
+  <style>
+    body { font-family: Arial; max-width: 500px; margin: 40px auto; padding: 0 15px; }
+    input { padding: 8px; width: 65%; }
+    button { padding: 8px 12px; cursor: pointer; }
+    li { margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <h1>My Notes</h1>
+  <input id="text" placeholder="Write a note...">
+  <button onclick="addNote()">Add</button>
+  <ul id="list"></ul>
+
+  <script>
+    async function load() {
+      const res = await fetch("/api/notes");
+      const notes = await res.json();
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      notes.forEach(n => {
+        const li = document.createElement("li");
+        li.textContent = n.text + " ";
+        const b = document.createElement("button");
+        b.textContent = "Delete";
+        b.onclick = () => removeNote(n.id);
+        li.appendChild(b);
+        list.appendChild(li);
+      });
+    }
+
+    async function addNote() {
+      const input = document.getElementById("text");
+      if (!input.value.trim()) return;
+      await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: input.value })
+      });
+      input.value = "";
+      load();
+    }
+
+    async function removeNote(id) {
+      await fetch("/api/notes/" + id, { method: "DELETE" });
+      load();
+    }
+
+    load();
+  </script>
+</body>
+</html>
